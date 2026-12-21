@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reunion Compass LIFF</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; margin:0; padding:24px; background:#f7f7f7; color:#222; }
+    .card { max-width:640px; margin:40px auto; background:#fff; border:1px solid #ddd; border-radius:12px; padding:20px; box-sizing:border-box; }
+    h1 { font-size:20px; margin:0 0 16px; }
+    #status { white-space:pre-wrap; line-height:1.7; font-size:15px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Reunion Compass LIFF 診断</h1>
+    <div id="status">LIFF初期化中...</div>
+  </main>
+  <script>
+    const LIFF_ID = '2011220157-ldLdoDV8';
+
+    function setStatus(text) {
+      document.getElementById('status').textContent = text;
+    }
+
+    async function main() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+
+        const params = new URLSearchParams(window.location.search);
+        const notificationId = params.get('notificationId') || '';
+
+        setStatus(
+          'LIFF初期化成功\n' +
+          'LIFF内: ' + String(liff.isInClient()) + '\n' +
+          'ログイン済み: ' + String(liff.isLoggedIn()) + '\n' +
+          'ID Tokenあり: ' + String(Boolean(liff.getIDToken())) + '\n' +
+          'NotificationID: ' + (notificationId ? 'あり' : 'なし')
+        );
+      } catch (error) {
+        setStatus(
+          'LIFF初期化失敗\n' +
+          'code: ' + String(error && error.code ? error.code : '') + '\n' +
+          'message: ' + String(error && error.message ? error.message : error)
+        );
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>
