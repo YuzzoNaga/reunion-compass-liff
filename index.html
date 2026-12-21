@@ -138,19 +138,81 @@
         }
 
 
-        const parameters =
-          new URLSearchParams(
-            window.location.search
-          );
+const parameters =
+  new URLSearchParams(
+    window.location.search
+  );
 
 
-        const notificationId =
-          String(
-            parameters.get(
-              'notificationId'
-            ) || ''
-          ).trim();
+let notificationId =
+  String(
+    parameters.get(
+      'notificationId'
+    ) || ''
+  ).trim();
 
+
+/*
+ * 通常のqueryに復元されていない場合は、
+ * LINEが保持している liff.state から取得する。
+ */
+if (!notificationId) {
+
+  const liffState =
+    String(
+      parameters.get(
+        'liff.state'
+      ) || ''
+    ).trim();
+
+
+  if (liffState) {
+
+    let decodedState =
+      liffState;
+
+
+    try {
+      decodedState =
+        decodeURIComponent(
+          liffState
+        );
+    } catch (error) {
+      decodedState =
+        liffState;
+    }
+
+
+    const questionIndex =
+      decodedState.indexOf(
+        '?'
+      );
+
+
+    const stateQuery =
+      questionIndex >= 0
+        ? decodedState.substring(
+            questionIndex + 1
+          )
+        : decodedState;
+
+
+    const stateParameters =
+      new URLSearchParams(
+        stateQuery
+      );
+
+
+    notificationId =
+      String(
+        stateParameters.get(
+          'notificationId'
+        ) || ''
+      ).trim();
+
+  }
+
+}
 
         if (!notificationId) {
 
