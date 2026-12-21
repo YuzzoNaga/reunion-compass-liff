@@ -1,53 +1,231 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Reunion Compass LIFF</title>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <style>
-    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; margin:0; padding:24px; background:#f7f7f7; color:#222; }
-    .card { max-width:640px; margin:40px auto; background:#fff; border:1px solid #ddd; border-radius:12px; padding:20px; box-sizing:border-box; }
-    h1 { font-size:20px; margin:0 0 16px; }
-    #status { white-space:pre-wrap; line-height:1.7; font-size:15px; }
-  </style>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <title>ReunionCompass</title>
+
+  <script
+    src="https://static.line-scdn.net/liff/edge/2/sdk.js"
+  ></script>
 </head>
-<body>
-  <main class="card">
-    <h1>Reunion Compass LIFF 診断</h1>
-    <div id="status">LIFF初期化中...</div>
+
+<body
+  style="
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:#ffffff;
+    color:#222222;
+  "
+>
+
+  <main
+    style="
+      box-sizing:border-box;
+      width:100%;
+      max-width:480px;
+      margin:0 auto;
+      padding:32px 20px;
+    "
+  >
+
+    <h2
+      style="
+        margin:0 0 16px;
+        font-size:22px;
+      "
+    >
+      ReunionCompass
+    </h2>
+
+    <p
+      id="status"
+      style="
+        line-height:1.8;
+        font-size:15px;
+      "
+    >
+      LINE認証情報を確認しています…
+    </p>
+
   </main>
+
+
+  <form
+    id="liff-post-form"
+    method="post"
+    action="https://script.google.com/macros/s/AKfycbziMLSOPDlnTLPim0IgWNPID-TJ8W-mL3zt0MFOpvm5BhP00sB4w-RuU9PBGndVrA_R/exec"
+    style="display:none;"
+  >
+
+    <input
+      type="hidden"
+      name="action"
+      value="v2LiffMessage"
+    >
+
+    <input
+      type="hidden"
+      id="id-token"
+      name="idToken"
+      value=""
+    >
+
+    <input
+      type="hidden"
+      id="notification-id"
+      name="notificationId"
+      value=""
+    >
+
+  </form>
+
+
   <script>
-    const LIFF_ID = '2011220157-ldLdoDV8';
 
-    function setStatus(text) {
-      document.getElementById('status').textContent = text;
-    }
+    const LIFF_ID =
+      '2011220157-ldLdoDV8';
 
-    async function main() {
-      try {
-        await liff.init({ liffId: LIFF_ID });
 
-        const params = new URLSearchParams(window.location.search);
-        const notificationId = params.get('notificationId') || '';
+    function setStatus(
+      message
+    ) {
 
-        setStatus(
-          'LIFF初期化成功\n' +
-          'LIFF内: ' + String(liff.isInClient()) + '\n' +
-          'ログイン済み: ' + String(liff.isLoggedIn()) + '\n' +
-          'ID Tokenあり: ' + String(Boolean(liff.getIDToken())) + '\n' +
-          'NotificationID: ' + (notificationId ? 'あり' : 'なし')
+      const element =
+        document.getElementById(
+          'status'
         );
-      } catch (error) {
-        setStatus(
-          'LIFF初期化失敗\n' +
-          'code: ' + String(error && error.code ? error.code : '') + '\n' +
-          'message: ' + String(error && error.message ? error.message : error)
-        );
+
+      if (element) {
+        element.textContent =
+          message;
       }
+
     }
 
-    main();
+
+    async function startLiff() {
+
+      try {
+
+        setStatus(
+          'LIFFを初期化しています…'
+        );
+
+
+        await liff.init({
+          liffId:
+            LIFF_ID
+        });
+
+
+        if (
+          !liff.isLoggedIn()
+        ) {
+
+          setStatus(
+            'LINEログインへ移動します…'
+          );
+
+          liff.login();
+
+          return;
+        }
+
+
+        const parameters =
+          new URLSearchParams(
+            window.location.search
+          );
+
+
+        const notificationId =
+          String(
+            parameters.get(
+              'notificationId'
+            ) || ''
+          ).trim();
+
+
+        if (!notificationId) {
+
+          throw new Error(
+            'NotificationIDを確認できませんでした。'
+          );
+
+        }
+
+
+        const idToken =
+          String(
+            liff.getIDToken() || ''
+          ).trim();
+
+
+        if (!idToken) {
+
+          throw new Error(
+            'LINE ID Tokenを取得できませんでした。'
+          );
+
+        }
+
+
+        setStatus(
+          'ReunionCompassで本人確認をしています…'
+        );
+
+
+        document
+          .getElementById(
+            'id-token'
+          )
+          .value =
+            idToken;
+
+
+        document
+          .getElementById(
+            'notification-id'
+          )
+          .value =
+            notificationId;
+
+
+        document
+          .getElementById(
+            'liff-post-form'
+          )
+          .submit();
+
+
+      } catch (error) {
+
+        console.error(
+          error
+        );
+
+
+        setStatus(
+          error &&
+          error.message
+            ? error.message
+            : 'LIFF処理でエラーが発生しました。'
+        );
+
+      }
+
+    }
+
+
+    startLiff();
+
   </script>
+
 </body>
 </html>
