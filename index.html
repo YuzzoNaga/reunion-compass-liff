@@ -213,14 +213,20 @@ if (!notificationId) {
   }
 
 }
-        if (!notificationId) {
+if (!notificationId) {
 
-          throw new Error(
-            'NotificationIDを確認できませんでした。'
-          );
+  setStatus(
+    'NotificationIDを確認できませんでした。\n\n' +
+    'URL:\n' +
+    window.location.href +
+    '\n\nsearch:\n' +
+    window.location.search +
+    '\n\nhash:\n' +
+    window.location.hash
+  );
 
-        }
-
+  return;
+}
 
         const idToken =
           String(
