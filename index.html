@@ -296,6 +296,21 @@ if (!notificationId) {
 logElapsed(
   'POST開始'
 );
+        const totalElapsed =
+  (
+    (
+      performance.now() -
+      startedAt
+    ) / 1000
+  ).toFixed(2);
+
+setStatus(
+  'LIFF認証完了\n' +
+  'POST開始まで: ' +
+  totalElapsed +
+  '秒'
+);
+        
         setStatus(
   'LIFF認証が完了しました。\n' +
   'GASへ接続しています…'
