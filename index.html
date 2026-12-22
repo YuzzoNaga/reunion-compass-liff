@@ -111,6 +111,28 @@
 
     async function startLiff() {
 
+const startedAt =
+  performance.now();
+
+function logElapsed(
+  label
+) {
+
+  const elapsed =
+    (
+      (
+        performance.now() -
+        startedAt
+      ) / 1000
+    ).toFixed(2);
+
+  console.log(
+    '[LIFF TIMING]',
+    label,
+    elapsed + '秒'
+  );
+}
+      
       try {
 
         setStatus(
@@ -122,6 +144,10 @@
           liffId:
             LIFF_ID
         });
+
+        logElapsed(
+  'liff.init 完了'
+);
 
 
         if (
@@ -233,6 +259,10 @@ if (!notificationId) {
             liff.getIDToken() || ''
           ).trim();
 
+        logElapsed(
+  'ID Token取得'
+);
+
 
         if (!idToken) {
 
@@ -263,7 +293,13 @@ if (!notificationId) {
           .value =
             notificationId;
 
-
+logElapsed(
+  'POST開始'
+);
+        setStatus(
+  'LIFF認証が完了しました。\n' +
+  'GASへ接続しています…'
+);
         document
           .getElementById(
             'liff-post-form'
